@@ -1,0 +1,1093 @@
+/* ==========================================================================
+   ESTILOS DE LA APLICACIÓN
+   --------------------------------------------------------------------------
+   Índice:
+      1. Tokens de diseño (variables y temas claro/oscuro)
+      2. Base (elementos HTML)
+      3. Layout (estructura de la página)
+      4. Categorías de calidad
+      5. Cabecera y pie de página
+      6. Buscador
+      7. Estados (inicial, carga, error)
+      8. Tarjetas de resumen
+      9. Gráficos
+     10. Tabla de estudios
+     11. Adaptación a pantallas pequeñas
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. TOKENS DE DISEÑO
+   Ningún otro bloque debería escribir colores o medidas "a mano".
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Espaciado (escala base de 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Tipografía */
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.8rem;
+  --font-size-2xl: 2.2rem;
+  --font-weight-medium: 600;
+  --font-weight-bold: 700;
+
+  /* Formas y profundidad */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08);
+
+  /* Colores de calidad (contraste suficiente con texto blanco) */
+  --color-quality-high: #1f7a52;
+  --color-quality-medium: #9a6700;
+  --color-quality-low: #c9302c;
+  --color-on-quality: #ffffff;
+
+  /* Tema claro (por defecto) */
+  --color-bg: #f4f7fb;
+  --color-surface: #ffffff;
+  --color-text: #14202e;
+  --color-text-muted: #5b6b7c;
+  --color-border: #d8e0ea;
+  --color-border-subtle: #e8edf3;
+  --color-track: #e3e9f0;
+  --color-accent: #0b6bcb;
+  --color-accent-hover: #0958a8;
+  --color-on-accent: #ffffff;
+  --color-error-bg: #fdecec;
+  --color-error-border: #f3b4b4;
+  --color-error-text: #9b1c1c;
+}
+
+/* Tema oscuro: solo se redefinen los tokens que cambian. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --color-bg: #0f141a;
+    --color-surface: #172029;
+    --color-text: #e8eef5;
+    --color-text-muted: #9fb0c1;
+    --color-border: #2a3745;
+    --color-border-subtle: #212d39;
+    --color-track: #2a3745;
+    --color-accent: #5aa2ff;
+    --color-accent-hover: #82b9ff;
+    --color-on-accent: #0b1620;
+    --color-error-bg: #3a1c1c;
+    --color-error-border: #7a2f2f;
+    --color-error-text: #ffb4b4;
+  }
+}
+
+
+/* ==========================================================================
+   2. BASE
+   Estilos de elementos HTML genéricos, sin clases.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: var(--font-size-lg);
+}
+
+/* Un título dentro de una sección queda pegado a su contenido. */
+section > h2 {
+  margin-bottom: var(--space-4);
+}
+
+a {
+  color: var(--color-accent);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Foco visible para quien navega con teclado. */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   3. LAYOUT
+   Estructura general de la página.
+   ========================================================================== */
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+/* Paneles: secciones con aspecto de tarjeta. */
+main > section,
+.charts > section {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Los dos gráficos van lado a lado y se apilan si no caben. */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-6);
+}
+
+/* Título de resultados con el botón de descarga a la derecha. */
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ==========================================================================
+   4. CATEGORÍAS DE CALIDAD
+   Cada clase modificadora (-alta, -media, -baja) fija --quality-color.
+   Los componentes .segment, .dot y .badge la leen más abajo, así el color
+   de cada categoría se define una sola vez.
+   ========================================================================== */
+
+.segment-alta,
+.dot-alta,
+.badge-alta {
+  --quality-color: var(--color-quality-high);
+}
+
+.segment-media,
+.dot-media,
+.badge-media {
+  --quality-color: var(--color-quality-medium);
+}
+
+.segment-baja,
+.dot-baja,
+.badge-baja {
+  --quality-color: var(--color-quality-low);
+}
+
+
+/* ==========================================================================
+   5. CABECERA Y PIE DE PÁGINA
+   ========================================================================== */
+
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.app-header h1 {
+  font-size: var(--font-size-2xl);
+}
+
+.app-subtitle {
+  max-width: 45rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.app-footer {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+
+/* ==========================================================================
+   6. BUSCADOR (SearchBar)
+   ========================================================================== */
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.search-label {
+  font-weight: var(--font-weight-medium);
+}
+
+.search-field {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.search-field input {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-lg);
+}
+
+.button-primary {
+  padding: var(--space-3) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-medium);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.button-secondary {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+}
+
+.button-secondary:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+
+/* ==========================================================================
+   7. ESTADOS (inicial, carga, error)
+   ========================================================================== */
+
+.status {
+  margin: 0;
+  padding: var(--space-6);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.alert {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--space-2);
+  border: 2px solid var(--color-track);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  vertical-align: -0.15em;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Respeta a quien prefiere menos movimiento. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+
+/* ==========================================================================
+   8. TARJETAS DE RESUMEN (SummaryCards)
+   ========================================================================== */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-value {
+  display: block;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.card-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+
+/* ==========================================================================
+   9. GRÁFICOS (CriteriaChart y QualityDistribution)
+   ========================================================================== */
+
+/* --- Barras de cumplimiento por criterio --- */
+
+.bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+}
+
+.bar-track {
+  height: 10px;
+  margin: var(--space-1) 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-track);
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--color-accent);
+}
+
+/* --- Barra segmentada de calidad --- */
+
+.segmented {
+  display: flex;
+  height: 16px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-track);
+}
+
+.segment {
+  background: var(--quality-color);
+}
+
+/* --- Leyenda --- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--quality-color);
+}
+
+
+/* ==========================================================================
+   10. TABLA DE ESTUDIOS (StudiesTable)
+   ========================================================================== */
+
+.table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.table-controls input {
+  min-width: 16rem;
+}
+
+/* Permite desplazamiento horizontal en pantallas pequeñas. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 56rem;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+th,
+td {
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+tbody tr:hover {
+  background: var(--color-bg);
+}
+
+/* Encabezado ordenable: un botón que parece texto. */
+.sort-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.sort-button:hover {
+  color: var(--color-accent);
+}
+
+.study-title {
+  max-width: 30rem;
+  color: var(--color-text-muted);
+}
+
+.cell-yes {
+  color: var(--color-quality-high);
+  font-weight: var(--font-weight-bold);
+}
+
+.cell-no {
+  color: var(--color-text-muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--quality-color);
+  color: var(--color-on-quality);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+
+/* ==========================================================================
+   11. ADAPTACIÓN A PANTALLAS PEQUEÑAS
+   ========================================================================== */
+
+@media (max-width: 40rem) {
+  main {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .app-header h1 {
+    font-size: var(--font-size-xl);
+  }
+
+  .search-field {
+    flex-direction: column;
+  }
+
+  .table-controls input {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   12. IA
+   ========================================================================== */
+
+  .app-shell.theme-nora-light {
+  background: linear-gradient(180deg, #f4f9ff 0%, #eef4ff 55%, #f8faff 100%);
+  color: #0f172a;
+  border-radius: 18px;
+  padding: 20px 24px 28px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(2, 132, 199, 0.16);
+}
+
+.compact-header {
+  margin-bottom: 8px;
+}
+
+.theme-nora-light .mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(14, 116, 144, 0.2);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+}
+
+.theme-nora-light .mode-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.theme-nora-light .mode-tab:hover:not(.is-active) {
+  color: #0f172a;
+  background: rgba(2, 132, 199, 0.08);
+}
+
+.theme-nora-light .mode-tab.is-active {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24);
+}
+
+.theme-nora-light .nora-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 14px 0 18px;
+}
+
+.theme-nora-light .nora-welcome-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  color: #0f172a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.06);
+}
+
+.theme-nora-light .ai-extractor-form,
+.theme-nora-light .nora-chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.theme-nora-light .ai-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.theme-nora-light .ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-nora-light .ai-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.theme-nora-light .ai-field input[type="text"],
+.theme-nora-light .ai-field input[type="file"],
+.theme-nora-light .ai-field textarea,
+.theme-nora-light .nora-chat-form input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.theme-nora-light .ai-field input:focus,
+.theme-nora-light .ai-field textarea:focus,
+.theme-nora-light .nora-chat-form input:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.theme-nora-light .ai-field textarea {
+  min-height: 135px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.theme-nora-light .file-badge {
+  color: #0369a1;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.theme-nora-light .ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.theme-nora-light .ai-actions button,
+.theme-nora-light .nora-chat-form button {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+}
+
+.theme-nora-light .ai-actions button.secondary-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  box-shadow: none;
+}
+
+.theme-nora-light .nora-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-nora-light .nora-chat-title {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #0f172a;
+}
+
+.theme-nora-light .nora-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.theme-nora-light .chat-bubble {
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.theme-nora-light .chat-bubble.from-nora {
+  background: #f1f6ff;
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  color: #0f172a;
+}
+
+.theme-nora-light .chat-bubble.from-user {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.theme-nora-light .nora-chat-form {
+  display: flex;
+  gap: 10px;
+}
+
+.theme-nora-light .ai-evidence {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid #0284c7;
+  border-radius: 0 10px 10px 0;
+  background: rgba(2, 132, 199, 0.08);
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.theme-nora-light .status,
+.theme-nora-light .app-footer {
+  color: #334155;
+}
+
+.nora-logo-svg {
+  flex-shrink: 0;
+}
+
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mode-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.mode-tab:hover:not(.is-active) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mode-tab.is-active {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.app-shell.theme-nora-light {
+  background: linear-gradient(180deg, #f4f9ff 0%, #eef4ff 55%, #f8faff 100%);
+  color: #0f172a;
+  border-radius: 18px;
+  padding: 20px 24px 28px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(2, 132, 199, 0.16);
+}
+
+.theme-nora-light h1,
+.theme-nora-light .results-title {
+  color: #0f172a;
+}
+
+.theme-nora-light .mode-switch {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(14, 116, 144, 0.2);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+}
+
+.theme-nora-light .mode-tab {
+  color: #475569;
+}
+
+.theme-nora-light .mode-tab:hover:not(.is-active) {
+  color: #0f172a;
+  background: rgba(2, 132, 199, 0.08);
+}
+
+.theme-nora-light .mode-tab.is-active {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+}
+
+.theme-nora-light .nora-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 14px 0 18px;
+}
+
+.theme-nora-light .nora-welcome-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  color: #0f172a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.06);
+}
+
+.theme-nora-light .ai-extractor-form,
+.theme-nora-light .nora-chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.theme-nora-light .ai-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.theme-nora-light .ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-nora-light .ai-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.theme-nora-light .ai-field input[type="text"],
+.theme-nora-light .ai-field input[type="file"],
+.theme-nora-light .ai-field textarea,
+.theme-nora-light .nora-chat-form input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+.theme-nora-light .ai-field textarea {
+  min-height: 135px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.theme-nora-light .file-badge {
+  color: #0369a1;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.theme-nora-light .ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.theme-nora-light .ai-actions button,
+.theme-nora-light .nora-chat-form button {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.theme-nora-light .ai-actions button.secondary-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.theme-nora-light .nora-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-nora-light .nora-chat-title {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #0f172a;
+}
+
+.theme-nora-light .nora-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.theme-nora-light .chat-bubble {
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.theme-nora-light .chat-bubble.from-nora {
+  background: #f1f6ff;
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  color: #0f172a;
+}
+
+.theme-nora-light .chat-bubble.from-user {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: #ffffff;
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.theme-nora-light .nora-chat-form {
+  display: flex;
+  gap: 10px;
+}
+
+.theme-nora-light .ai-evidence {
+  margin: 14px 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid #0284c7;
+  border-radius: 0 10px 10px 0;
+  background: rgba(2, 132, 199, 0.08);
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.theme-nora-light .status,
+.theme-nora-light .app-footer {
+  color: #334155;
+}
+
+.nora-logo-svg {
+  flex-shrink: 0;
+}
+
+@keyframes noraHop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-9px) scale(1.08);
+  }
+  50% {
+    transform: translateY(0) scale(0.96);
+  }
+  75% {
+    transform: translateY(-5px) scale(1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nora-logo-svg.is-bouncing {
+  animation: noraHop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nora-call-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0369a1;
+  background: rgba(2, 132, 199, 0.12);
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
